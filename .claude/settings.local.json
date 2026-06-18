@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(\"----\")",
+      "PowerShell($out = git ls-remote origin 2>&1 | Out-String; \"EXIT=$LASTEXITCODE\"; \"OUTPUT:\"; $out; \"---- gh disponible? ----\"; \\(Get-Command gh -ErrorAction SilentlyContinue\\) | Select-Object -ExpandProperty Source)"
+    ]
+  }
+}
