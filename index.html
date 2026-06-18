@@ -1,0 +1,762 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Nexgent × Microsoft — Driven by people, amplified by technology</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#06090F; --bg-2:#0B1018; --panel:#10161F; --panel-2:#141C28;
+  --ink:#EAF0F6; --ink-dim:#AEB9C7; --muted:#6F7E8E;
+  --brand:#22D3C5; --brand-2:#0FA89B; --brand-deep:#0a6f67;
+  --brand-glow:rgba(34,211,197,.55);
+  --ms:#3A92E0; --ms-2:#1E6FBF; --ms-glow:rgba(58,146,224,.5);
+  --line:rgba(255,255,255,.09);
+  --line-soft:rgba(255,255,255,.05);
+  --good:#46d39a; --bad:#ff7a7a;
+  --serif:'Space Grotesk',system-ui,sans-serif;
+  --sans:'Inter',system-ui,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  background:
+    radial-gradient(1200px 800px at 78% -10%, rgba(34,211,197,.08), transparent 55%),
+    radial-gradient(1100px 760px at 12% 118%, rgba(58,146,224,.08), transparent 55%),
+    var(--bg);
+  color:var(--ink); font-family:var(--sans);
+  overflow:hidden; -webkit-font-smoothing:antialiased;
+}
+/* ---------- watermark ---------- */
+#watermark{
+  position:fixed; inset:0; z-index:0; pointer-events:none;
+  opacity:.05; filter:saturate(1.2);
+  display:flex; justify-content:flex-end; align-items:center;
+}
+#watermark svg{height:120%; transform:translateX(8%)}
+/* ---------- deck / slides ---------- */
+#deck{position:fixed; inset:0; z-index:1}
+.slide{
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; justify-content:center;
+  padding:clamp(72px,7vw,96px) clamp(34px,7vw,120px) clamp(64px,5vw,76px);
+  opacity:0; pointer-events:none; visibility:hidden;
+  transform:translateY(14px) scale(.992);
+  transition:opacity .6s ease, transform .6s ease, visibility .6s;
+}
+.slide.active{opacity:1; visibility:visible; pointer-events:auto; transform:none}
+.eyebrow{
+  font-family:var(--sans); font-weight:600; font-size:clamp(.62rem,1vw,.78rem);
+  letter-spacing:.34em; text-transform:uppercase; color:var(--brand);
+  margin-bottom:clamp(14px,2vw,26px);
+}
+h1.head{
+  font-family:var(--serif); font-weight:700; line-height:1.02;
+  letter-spacing:-.018em; font-size:clamp(2rem,5.4vw,4.6rem);
+  max-width:18ch;
+}
+h1.head .ms{color:var(--ms)}
+h1.head .br{color:var(--brand)}
+.subhead{
+  color:var(--ink-dim); font-size:clamp(1rem,1.7vw,1.45rem);
+  margin-top:clamp(16px,2vw,26px); max-width:46ch; font-weight:400;
+}
+.beats{
+  display:flex; flex-wrap:wrap; gap:16px 0; align-items:center; line-height:1.6;
+  margin-top:clamp(18px,2.4vw,34px); color:var(--muted);
+  font-size:clamp(.86rem,1.25vw,1.05rem); font-weight:500;
+}
+.beats span{padding-right:22px; margin-right:22px; border-right:1px solid var(--line)}
+.beats span:last-child{border:none}
+.caption{margin-top:22px; color:var(--brand); font-style:italic; font-family:var(--serif); font-size:clamp(.95rem,1.4vw,1.2rem)}
+.layout{display:grid; grid-template-columns:1.05fr .95fr; gap:clamp(24px,4vw,60px); align-items:center; height:100%}
+.layout.center{align-content:center}
+.col-copy{display:flex; flex-direction:column; justify-content:center}
+.viz{display:flex; align-items:center; justify-content:center; width:100%; height:100%}
+.viz svg{width:100%; height:auto; max-height:78vh}
+#helix7 svg{max-height:60vh}
+.h7-txt{fill:var(--ink-dim); font-size:21px; font-weight:500; font-family:var(--sans)}
+.h7-verb{fill:var(--brand); font-size:26px; font-weight:600; font-family:var(--serif); letter-spacing:.07em}
+.h7-stage{fill:var(--muted); font-size:17px; font-weight:600; letter-spacing:.16em; font-family:var(--sans)}
+.foot-tag{position:absolute; left:clamp(34px,7vw,120px); bottom:clamp(58px,7vw,86px); color:var(--muted); font-weight:500; letter-spacing:.02em; font-size:clamp(.82rem,1.2vw,1rem)}
+.foot-tag b{color:var(--ink)}
+.foot-tag .x{color:var(--brand); margin:0 .35em}
+
+/* ---------- strands / helix ---------- */
+.strand{fill:none; stroke-width:3.4; stroke-linecap:round; stroke-dasharray:1; stroke-dashoffset:1; transition:stroke-dashoffset 1.7s cubic-bezier(.65,.02,.25,1)}
+.active .strand{stroke-dashoffset:0}
+.strand-p{stroke:var(--brand); filter:drop-shadow(0 0 6px var(--brand-glow))}
+.strand-t{stroke:var(--ms); filter:drop-shadow(0 0 6px var(--ms-glow))}
+.helix-node{opacity:0; transition:opacity .5s ease}
+.active .helix-node{opacity:1}
+
+/* ---------- slide 1 hero ---------- */
+#s1 .layout{grid-template-columns:1.15fr .85fr}
+.title-big{font-size:clamp(2.3rem,6.6vw,5.6rem); line-height:1; letter-spacing:-.02em; font-family:var(--serif); font-weight:700}
+.title-big .br{color:var(--brand)} .title-big .ms{color:var(--ms)}
+
+/* ---------- equation slide 4 ---------- */
+.eq{display:flex; flex-wrap:wrap; align-items:center; gap:.5ch; font-family:var(--serif); font-weight:600;
+  font-size:clamp(.95rem,1.9vw,1.6rem); letter-spacing:-.01em}
+.eq.small{opacity:.4; font-size:clamp(.85rem,1.6vw,1.25rem); font-weight:500}
+.eq .op{color:var(--muted); padding:0 .25ch}
+.eq .res{color:var(--brand)}
+.eq.glow{margin-top:14px}
+.eq.glow .tok{opacity:0; transform:translateY(10px); transition:opacity .6s ease, transform .6s ease}
+.active #eqB .tok{opacity:1; transform:none}
+.active #eqB .tok:nth-child(1){transition-delay:.25s}
+.active #eqB .tok:nth-child(2){transition-delay:.45s}
+.active #eqB .tok:nth-child(3){transition-delay:.65s}
+.active #eqB .tok:nth-child(4){transition-delay:.85s}
+.active #eqB .tok:nth-child(5){transition-delay:1.05s}
+.eq.glow .res{color:var(--brand); text-shadow:0 0 0 transparent; transition:text-shadow .8s ease 1.15s}
+.active #eqB .res{text-shadow:0 0 22px var(--brand-glow)}
+.eq-foot{margin-top:16px; color:var(--ink-dim); font-size:clamp(.88rem,1.3vw,1.08rem)}
+.ms-marks{margin-top:34px; color:var(--muted); font-size:.85rem; letter-spacing:.04em; font-weight:500}
+.ms-marks b{color:var(--ms)}
+
+/* ---------- metric cards slide 11 ---------- */
+.cards{display:grid; grid-template-columns:repeat(4,1fr); gap:clamp(9px,1.1vw,15px); margin-top:clamp(14px,1.8vw,24px)}
+.card{background:linear-gradient(180deg,var(--panel),var(--panel-2)); border:1px solid var(--line); border-radius:14px;
+  padding:clamp(11px,1.3vw,18px); display:flex; flex-direction:column; gap:5px; min-height:84px; justify-content:center}
+.card .big{font-family:var(--serif); font-weight:700; font-size:clamp(1.3rem,2.6vw,2.1rem); line-height:1; color:var(--ink)}
+.card .big.br{color:var(--brand)} .card .lbl{color:var(--muted); font-size:.78rem; font-weight:500; letter-spacing:.02em}
+.card.up{border-color:rgba(70,211,154,.25)} .card .arrow{color:var(--good); font-weight:700}
+.card.dn .arrow{color:var(--good)} /* shrink down = good */
+.card.span2{grid-column:span 2}
+.quote{margin-top:clamp(12px,1.6vw,20px); border-left:3px solid var(--brand); padding:4px 0 4px 18px;
+  color:var(--ink-dim); font-size:clamp(.82rem,1.15vw,1rem); line-height:1.5; max-width:92ch; font-style:italic}
+.quote b{color:var(--ink); font-style:normal}
+
+/* generic diagram text */
+.dlabel{font-family:var(--sans); fill:var(--ink-dim); font-size:13px; font-weight:500}
+.dlabel.sm{font-size:11px; fill:var(--muted)}
+.dlabel.hd{fill:var(--ink); font-weight:600; font-size:15px; font-family:var(--serif)}
+.dlabel.br{fill:var(--brand)} .dlabel.ms{fill:var(--ms)}
+
+/* ---------- chrome: nav ---------- */
+#chrome{position:fixed; z-index:5; left:0; right:0; bottom:0; pointer-events:none}
+#bar{position:fixed; top:0; left:0; height:3px; background:linear-gradient(90deg,var(--brand),var(--ms)); width:0; z-index:6; transition:width .5s ease; box-shadow:0 0 12px var(--brand-glow)}
+.nav{position:fixed; bottom:clamp(20px,3vw,34px); right:clamp(28px,5vw,60px); display:flex; align-items:center; gap:14px; pointer-events:auto}
+.nav button{width:42px; height:42px; border-radius:50%; border:1px solid var(--line); background:rgba(255,255,255,.03);
+  color:var(--ink); font-size:18px; cursor:pointer; transition:.2s; display:grid; place-items:center; backdrop-filter:blur(6px)}
+.nav button:hover{border-color:var(--brand); color:var(--brand); background:rgba(34,211,197,.08)}
+.counter{position:fixed; bottom:clamp(22px,3vw,36px); left:clamp(28px,5vw,60px); font-family:var(--serif); font-weight:500;
+  letter-spacing:.12em; color:var(--muted); font-size:clamp(.78rem,1.1vw,.95rem); pointer-events:none}
+.counter b{color:var(--ink)}
+.hint{position:fixed; bottom:clamp(22px,3vw,36px); left:50%; transform:translateX(-50%); color:var(--muted);
+  font-size:.72rem; letter-spacing:.18em; text-transform:uppercase; opacity:.45; pointer-events:none; transition:opacity .4s}
+.hint.hide{opacity:0}
+.logo{position:fixed; top:clamp(22px,3vw,34px); left:clamp(34px,7vw,120px); z-index:6; font-family:var(--serif); font-weight:700;
+  letter-spacing:.02em; font-size:clamp(.95rem,1.4vw,1.15rem); color:var(--ink)}
+.logo .x{color:var(--muted); margin:0 .4em; font-weight:400}
+.logo .ms{color:var(--ms)} .logo .dot{color:var(--brand)}
+/* notes */
+#notes{position:fixed; z-index:8; inset:auto 0 0 0; background:rgba(7,10,16,.96); border-top:1px solid var(--line);
+  padding:22px clamp(34px,7vw,120px) 30px; transform:translateY(102%); transition:transform .4s ease; max-height:46vh; overflow:auto}
+#notes.show{transform:none}
+#notes h4{font-family:var(--serif); color:var(--brand); font-size:.8rem; letter-spacing:.2em; text-transform:uppercase; margin-bottom:10px}
+#notes .nb{color:var(--ink-dim); font-size:.92rem; line-height:1.6; max-width:90ch}
+#notes .nb b{color:var(--ink)}
+@media (max-width:880px){
+  .layout,#s1 .layout{grid-template-columns:1fr; gap:18px}
+  .viz svg{max-height:38vh}
+  .cards{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div id="watermark" aria-hidden="true"></div>
+<div id="bar"></div>
+<div class="logo">Nexgent <span class="x">×</span><span class="ms">Microsoft</span><span class="dot">.</span></div>
+
+<main id="deck">
+
+  <!-- ============ SLIDE 1 — TITLE ============ -->
+  <section class="slide" id="s1" data-notes="The proposal: an alliance to convert Microsoft's ready technology into adopted, consuming customers across Retail & CPGs and cross-industries. Driven by people, amplified by technology.">
+    <div class="layout">
+      <div class="col-copy">
+        <div class="eyebrow">Partnership proposal</div>
+        <h1 class="title-big">Driven by <span class="br">people</span>,<br/>amplified by <span class="ms">technology</span>.</h1>
+        <p class="subhead" style="margin-bottom:clamp(56px,11vh,130px)">Turning AI exploration into enterprise impact across Retail &amp; CPGs and cross-industries.</p>
+      </div>
+      <div class="viz" id="heroHelix"></div>
+    </div>
+    <div class="foot-tag"><b>Nexgent</b><span class="x">×</span><b>Microsoft</b> — a partnership proposal</div>
+  </section>
+
+  <!-- ============ SLIDE 2 — THE SHIFT ============ -->
+  <section class="slide" id="s2" data-notes="AI is now a board-level mandate and spend keeps climbing — but returns are flat. The gap between investment and return is the story we're here to close.">
+    <div class="layout">
+      <div class="col-copy">
+        <div class="eyebrow">The Shift</div>
+        <h1 class="head">AI became a mandate.<br/><span class="br">ROI didn't follow.</span></h1>
+        <div class="beats"><span>Boards demand AI.</span><span>Spend keeps rising.</span><span>Returns stay flat.</span></div>
+      </div>
+      <div class="viz">
+        <svg viewBox="0 0 560 420" aria-label="Widening gap between AI investment and AI returns">
+          <defs>
+            <linearGradient id="gapFill" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="var(--brand)" stop-opacity=".22"/>
+              <stop offset="1" stop-color="var(--ms)" stop-opacity=".04"/>
+            </linearGradient>
+          </defs>
+          <line x1="60" y1="40" x2="60" y2="360" stroke="var(--line)"/>
+          <line x1="60" y1="360" x2="530" y2="360" stroke="var(--line)"/>
+          <!-- gap region -->
+          <path d="M60 300 L530 70 L530 320 L60 320 Z" fill="url(#gapFill)"/>
+          <!-- investment line rising -->
+          <path d="M60 300 L530 70" fill="none" stroke="var(--brand)" stroke-width="4" stroke-linecap="round"/>
+          <!-- returns line flat -->
+          <path d="M60 320 L530 312" fill="none" stroke="var(--ms)" stroke-width="4" stroke-linecap="round" stroke-dasharray="2 9"/>
+          <text x="535" y="66" class="dlabel br" text-anchor="end" style="font-weight:600">AI Investment ↑</text>
+          <text x="535" y="300" class="dlabel ms" text-anchor="end" style="font-weight:600">AI Returns →</text>
+          <text x="295" y="210" class="dlabel hd" text-anchor="middle">the gap</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 3 — THE PROBLEM ============ -->
+  <section class="slide" id="s3" data-notes="The villain: organizations are trapped in endless pilots. They bought tools, not behaviors — and AI stays disconnected from purpose. Money and pilots go in; almost nothing comes out.">
+    <div class="layout">
+      <div class="col-copy">
+        <div class="eyebrow">The Problem</div>
+        <h1 class="head">Most companies are stuck in <span class="br">exploration.</span></h1>
+        <div class="beats"><span>Endless pilots, no scale.</span><span>They bought tools, not behaviors.</span><span>AI disconnected from purpose.</span></div>
+        <p class="caption">Welcome to pilot purgatory.</p>
+      </div>
+      <div class="viz">
+        <svg viewBox="0 0 460 440" aria-label="Leaking funnel: investment in, little out">
+          <defs>
+            <linearGradient id="funnelG" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="var(--brand)" stop-opacity=".5"/>
+              <stop offset="1" stop-color="var(--ms)" stop-opacity=".5"/>
+            </linearGradient>
+          </defs>
+          <text x="230" y="36" class="dlabel hd" text-anchor="middle" style="font-size:25px">$ + pilots in</text>
+          <!-- inputs -->
+          <g fill="var(--brand)">
+            <circle cx="150" cy="70" r="6"/><circle cx="230" cy="58" r="6"/><circle cx="310" cy="70" r="6"/>
+            <circle cx="190" cy="86" r="5"/><circle cx="270" cy="86" r="5"/>
+          </g>
+          <!-- funnel body -->
+          <path d="M90 110 L370 110 L262 300 L262 360 L198 360 L198 300 Z" fill="url(#funnelG)" stroke="var(--line)"/>
+          <path d="M90 110 L370 110" stroke="var(--ink)" stroke-opacity=".25" stroke-width="2"/>
+          <!-- leaks -->
+          <g stroke="var(--bad)" stroke-width="3" stroke-linecap="round" opacity=".8">
+            <path d="M150 190 q-22 10 -30 34"/><path d="M310 190 q22 10 30 34"/>
+            <path d="M168 250 q-20 8 -26 30"/><path d="M292 250 q20 8 26 30"/>
+          </g>
+          <g fill="var(--bad)" opacity=".85">
+            <circle cx="116" cy="232" r="4"/><circle cx="344" cy="232" r="4"/>
+            <circle cx="138" cy="288" r="3.5"/><circle cx="322" cy="288" r="3.5"/>
+          </g>
+          <!-- meagre output -->
+          <circle cx="230" cy="392" r="5" fill="var(--brand)"/>
+          <text x="230" y="426" class="dlabel sm" text-anchor="middle" style="font-size:20px">…almost nothing out</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 4 — MICROSOFT'S OPPORTUNITY ============ -->
+  <section class="slide" id="s4" data-notes="The strategic pivot for Microsoft: the platform is ready. The bottleneck is adoption — and that's exactly where the upside lives. Adoption is a behavior gap, not a tech gap. Solve it and consumption compounds.">
+    <div class="layout center">
+      <div class="col-copy">
+        <div class="eyebrow">The Opportunity</div>
+        <h1 class="head" style="font-size:clamp(1.55rem,3.5vw,3rem); max-width:22ch">The technology is ready.<br/>Adoption is the <span class="br">bottleneck</span> — and the upside.</h1>
+        <div class="eq small" style="margin-top:18px"><span>Great technology</span><span class="op">×</span><span>Low adoption</span><span class="op">=</span><span>Low ROI</span></div>
+        <div class="eq glow" id="eqB"><span class="tok">Great technology</span><span class="tok op">×</span><span class="tok br">People-driven enablement</span><span class="tok op">=</span><span class="tok res">Compounding consumption</span></div>
+        <p class="eq-foot">Adoption is a behavior gap — not a tech gap.</p>
+      </div>
+      <div class="viz">
+        <div style="text-align:center; width:100%">
+          <svg viewBox="0 0 360 360" style="max-height:56vh" aria-label="Adoption unlocks consumption">
+            <circle cx="180" cy="180" r="130" fill="none" stroke="var(--ms)" stroke-opacity=".25" stroke-width="2"/>
+            <circle cx="180" cy="180" r="92" fill="none" stroke="var(--brand)" stroke-opacity=".4" stroke-width="2"/>
+            <circle cx="180" cy="180" r="54" fill="none" stroke="var(--brand)" stroke-width="3" stroke-dasharray="1" pathLength="1" class="strand"/>
+            <text x="180" y="176" class="dlabel hd br" text-anchor="middle">ADOPTION</text>
+            <text x="180" y="196" class="dlabel sm" text-anchor="middle">→ consumption</text>
+            <text x="180" y="58" class="dlabel ms" text-anchor="middle" style="font-weight:600">platform</text>
+          </svg>
+          <p class="ms-marks"><b>Microsoft</b> 365 · Copilot · Power Platform · Azure</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 5 — THE THESIS ============ -->
+  <section class="slide" id="s5" data-notes="Our core belief, stated plainly: change is led by people; process and AI amplify it. Behaviors come first — then technology multiplies them.">
+    <div style="display:flex; flex-direction:column; justify-content:center; height:100%; align-items:flex-start">
+      <div class="eyebrow">The Thesis</div>
+      <h1 class="head" style="font-size:clamp(2.2rem,6.2vw,5.2rem); max-width:22ch">Change is led by <span class="br">people.</span><br/>Amplified by process and <span class="ms">AI.</span></h1>
+      <p class="subhead" style="font-size:clamp(1.05rem,2vw,1.6rem)">Behaviors first — then technology multiplies them.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 6 — THE STRATEGY ============ -->
+  <section class="slide" id="s6" data-notes="What we do: we build enablement inside the enterprise and guarantee deployment. The base is behaviors — critical thinking, responsible use, innovation leadership, business agility. On that base sit capabilities, then deployed agents and impact.">
+    <div class="layout">
+      <div class="col-copy">
+        <div class="eyebrow">What We Do</div>
+        <h1 class="head">We build enablement inside the enterprise — and <span class="br">guarantee deployment.</span></h1>
+        <div class="beats"><span>Enterprise innovation funnel</span><span>Agentic capabilities</span><span>Hybrid human–agent teams</span></div>
+        <p class="caption" style="font-style:normal; color:var(--ink-dim); font-family:var(--sans); margin-top:20px; font-size:clamp(.85rem,1.2vw,1.02rem)">Built on behaviors — critical thinking, responsible use, innovation leadership, business agility.</p>
+      </div>
+      <div class="viz">
+        <svg viewBox="0 0 520 420" aria-label="Pyramid: behaviors, capabilities, deployed impact">
+          <polygon points="260,24 331.6,144 188.4,144" fill="var(--brand)" fill-opacity=".9"/>
+          <polygon points="188.4,144 331.6,144 399.2,257 120.8,257" fill="var(--ms)" fill-opacity=".35" stroke="var(--line)"/>
+          <polygon points="120.8,257 399.2,257 470,375 50,375" fill="rgba(255,255,255,.05)" stroke="var(--line)"/>
+          <text x="260" y="120" class="dlabel hd" text-anchor="middle" style="fill:#06090F; font-size:18px">Impact</text>
+          <text x="260" y="206" class="dlabel hd" text-anchor="middle" style="font-size:18px">Agentic capabilities</text>
+          <text x="260" y="324" class="dlabel hd br" text-anchor="middle" style="font-size:19px">Behaviors</text>
+          <text x="260" y="348" class="dlabel sm" text-anchor="middle">the foundation</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 7 — THE DOUBLE HELIX ============ -->
+  <section class="slide" id="s7" data-notes="THE BOND LOGIC — why each rung is a pair: 1) COMMIT — Leaders commit AND the safe ground to build on exists. Intent meets foundation. 2) LEARN — People gain the skills AS the tools that make building possible go live. Skills meet tooling. 3) BUILD — New ways of working take shape AS the first agents go live on real needs. Behavior meets the first build. 4) ADOPT — Usage sticks AS agents become production-grade and governed. Adoption meets reliability. 5) SCALE — An innovation culture spreads AS agents and measured impact scale across the enterprise. Culture meets compounding impact. Technology advances only as fast as people do.">
+    <div style="height:100%; display:flex; flex-direction:column">
+      <div style="display:flex; justify-content:space-between; align-items:flex-end; flex-wrap:wrap; gap:8px">
+        <div>
+          <div class="eyebrow">The Operating Model</div>
+          <h1 class="head" style="font-size:clamp(1.4rem,3.1vw,2.5rem)">Two strands. <span class="br">One transformation.</span></h1>
+        </div>
+        <div style="display:flex; gap:34px; padding-bottom:6px">
+          <div style="text-align:right"><div style="color:var(--muted); font-size:.9rem">driven by</div><div style="color:var(--brand); font-weight:700; font-family:var(--serif); font-size:1.2rem; letter-spacing:.04em">PEOPLE</div></div>
+          <div><div style="color:var(--muted); font-size:.9rem">amplified by</div><div style="color:var(--ms); font-weight:700; font-family:var(--serif); font-size:1.2rem; letter-spacing:.04em">TECHNOLOGY</div></div>
+        </div>
+      </div>
+      <div class="viz" id="helix7" style="flex:1; min-height:0; margin-top:18px"></div>
+      <p style="text-align:center; margin:0; color:var(--ink-dim); font-style:italic; font-family:var(--serif); font-size:clamp(.9rem,1.3vw,1.15rem)">Technology advances only as fast as people do.</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 8 — INNOVATION FUNNEL ============ -->
+  <section class="slide" id="s8" data-notes="The funnel: Discovery → Pilot → Scale, mapped to a productivity lens of Individual → Teams → Enterprise. Value compounds as adoption scales up the staircase.">
+    <div class="layout">
+      <div class="col-copy">
+        <div class="eyebrow">The Innovation Funnel</div>
+        <h1 class="head" style="font-size:clamp(1.4rem,2.9vw,2.6rem); white-space:nowrap; max-width:none">Discovery <span class="br">→</span> Pilot <span class="br">→</span> Scale.</h1>
+        <p class="subhead">Productivity lens: Individual → Teams → Enterprise.</p>
+        <p class="caption">Value compounds as adoption scales.</p>
+      </div>
+      <div class="viz">
+        <svg viewBox="0 0 560 400" aria-label="Three-stage staircase">
+          <g>
+            <rect x="40" y="270" width="150" height="90" rx="8" fill="rgba(34,211,197,.14)" stroke="var(--line)"/>
+            <rect x="205" y="190" width="150" height="170" rx="8" fill="rgba(34,211,197,.22)" stroke="var(--line)"/>
+            <rect x="370" y="90" width="150" height="270" rx="8" fill="rgba(58,146,224,.26)" stroke="var(--line)"/>
+          </g>
+          <text x="115" y="250" class="dlabel hd br" text-anchor="middle">Discovery</text>
+          <text x="280" y="170" class="dlabel hd br" text-anchor="middle">Pilot</text>
+          <text x="445" y="70" class="dlabel hd ms" text-anchor="middle">Scale</text>
+          <text x="115" y="320" class="dlabel sm" text-anchor="middle">Individual</text>
+          <text x="280" y="320" class="dlabel sm" text-anchor="middle">Teams</text>
+          <text x="445" y="320" class="dlabel sm" text-anchor="middle">Enterprise</text>
+          <path d="M40 372 L520 372" stroke="var(--line)"/>
+          <path d="M50 250 Q300 30 510 60" fill="none" stroke="var(--brand)" stroke-width="2.5" stroke-dasharray="2 8" opacity=".7"/>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 9 — PEOPLE-DRIVEN ENGINE ============ -->
+  <section class="slide" id="s9" data-notes="Where transformations usually die, our People-Driven Engine makes them stick: sponsoring leaders + rituals & incentives; a 12-week capability track; enterprise comms with top-management commitment wrapping it all.">
+    <div style="height:100%; display:flex; flex-direction:column; justify-content:center">
+      <div class="eyebrow">The People-Driven Engine</div>
+      <h1 class="head" style="font-size:clamp(1.7rem,4.2vw,3.2rem)">Where transformations die, <span class="br">we make them stick.</span></h1>
+      <div class="beats" style="margin-top:18px"><span>Sponsoring leaders, rituals &amp; incentives</span><span>12-week capability track</span><span>Enterprise comms + top-management commitment</span></div>
+      <div class="viz" style="margin-top:14px; height:auto">
+        <svg viewBox="0 0 1180 250" aria-label="12-week capability roadmap wrapped by change and comms">
+          <!-- change & comms band -->
+          <rect x="20" y="40" width="1140" height="170" rx="14" fill="none" stroke="var(--brand)" stroke-opacity=".5" stroke-dasharray="6 6"/>
+          <text x="40" y="32" class="dlabel sm br">Change &amp; Comms — leadership commitment wraps every week</text>
+          <!-- leadership icons -->
+          <g fill="var(--brand)" opacity=".85">
+            <circle cx="120" cy="22" r="6"/><circle cx="600" cy="22" r="6"/><circle cx="1080" cy="22" r="6"/>
+          </g>
+          <!-- weeks -->
+          <g font-family="var(--sans)">
+            <!-- 13 module blocks -->
+          </g>
+          <g id="weekRoadmap"></g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 10 — GOVERNANCE ============ -->
+  <section class="slide" id="s10" data-notes="Governance is deploy-ready: international standards, Responsible AI by design, multi-jurisdiction capability including strict LatAm frameworks. Built to scale, built for trust.">
+    <div class="layout">
+      <div class="col-copy">
+        <div class="eyebrow">Governance</div>
+        <h1 class="head">Deploy-ready governance.<br/><span class="br">Built to scale, built for trust.</span></h1>
+        <div class="beats"><span>International standards</span><span>Responsible AI by design</span><span>Multi-jurisdiction ready (incl. strict LatAm)</span></div>
+      </div>
+      <div class="viz">
+        <svg viewBox="0 0 420 440" aria-label="Layered governance shield">
+          <defs><linearGradient id="shieldG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--brand)" stop-opacity=".18"/><stop offset="1" stop-color="var(--ms)" stop-opacity=".06"/></linearGradient></defs>
+          <path d="M210 30 L370 90 V230 C370 320 300 380 210 410 C120 380 50 320 50 230 V90 Z" fill="url(#shieldG)" stroke="var(--brand)" stroke-opacity=".55" stroke-width="2"/>
+          <g text-anchor="middle">
+            <line x1="70" y1="135" x2="350" y2="135" stroke="var(--line)"/>
+            <line x1="74" y1="205" x2="346" y2="205" stroke="var(--line)"/>
+            <line x1="88" y1="285" x2="332" y2="285" stroke="var(--line)"/>
+            <text x="210" y="112" class="dlabel hd">Data</text>
+            <text x="210" y="180" class="dlabel hd">Security</text>
+            <text x="210" y="252" class="dlabel hd">Compliance</text>
+            <text x="210" y="332" class="dlabel hd br">Ethics</text>
+          </g>
+          <g transform="rotate(-13 332 68)">
+            <rect x="252" y="45" width="160" height="46" rx="23" fill="rgba(34,211,197,.06)" stroke="var(--brand)" stroke-width="2.5"/>
+            <text x="332" y="74" class="dlabel br" text-anchor="middle" style="letter-spacing:.13em; font-size:12px; font-weight:700">READY TO DEPLOY</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 11 — WALMART PROOF ============ -->
+  <section class="slide" id="s11" data-notes="The proof, on Microsoft's own stack: a low-code agentic sandbox on Power Platform, fed by Discovery workshops into pilots. We didn't remove people — we removed low-value work and gave it back as capacity. 5 hrs/week per manager; PBP ratio 1:3 → 1:5 (+67%); ~350 FTEs of potential capacity reinvested; know-how transferred to Walmart's proprietary stack.">
+    <div style="height:100%; display:flex; flex-direction:column; justify-content:center">
+      <div class="eyebrow">The Proof</div>
+      <h1 class="head" style="font-size:clamp(1.5rem,3.6vw,2.8rem)">Proven at enterprise scale — <span class="ms">on Microsoft's stack.</span></h1>
+      <p class="subhead" style="margin-top:10px; font-size:clamp(.9rem,1.3vw,1.12rem)">A low-code agentic sandbox on <b style="color:var(--ms)">Power Platform</b>, fed by Discovery workshops → pilots.</p>
+      <div class="cards">
+        <div class="card up"><div class="big"><span class="arrow">↑</span> NPS</div><div class="lbl">customer satisfaction</div></div>
+        <div class="card dn"><div class="big"><span class="arrow">↓</span> Shrink</div><div class="lbl">loss reduction</div></div>
+        <div class="card up"><div class="big"><span class="arrow">↑</span> Engagement</div><div class="lbl">workforce</div></div>
+        <div class="card"><div class="big br"><span data-count="5">0</span> hrs/wk</div><div class="lbl">reinvested per manager</div></div>
+        <div class="card"><div class="big">1:3 → 1:5</div><div class="lbl">PBP ratio · <span class="br">+<span data-count="67">0</span>%</span></div></div>
+        <div class="card"><div class="big br">~<span data-count="350">0</span> FTEs</div><div class="lbl">potential capacity reinvested</div></div>
+        <div class="card span2"><div class="big" style="font-size:clamp(1rem,1.7vw,1.35rem)">Know-how transferred</div><div class="lbl">to Walmart's proprietary stack</div></div>
+      </div>
+      <p class="quote">"We didn't remove people. We removed low-value work — and gave it back as capacity. Five hours a week per manager. A People-Business-Partner ratio from 1:3 to 1:5. The potential of <b>~350 FTEs reinvested</b> into customers, growth, and judgment-heavy work no agent can do. That's <b>driven by people, amplified by technology</b> — in numbers."</p>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 12 — THE ALLIANCE ============ -->
+  <section class="slide" id="s12" data-notes="The alliance: Microsoft brings the platform; Nexgent brings the adoption; customers get the ROI. Microsoft wins accelerated, sticky consumption plus lighthouse Retail/CPG and cross-industry references. Customers escape pilot purgatory. Nexgent gains co-sell distribution and credibility.">
+    <div class="layout">
+      <div class="col-copy">
+        <div class="eyebrow">The Alliance</div>
+        <h1 class="head" style="font-size:clamp(1.55rem,3.5vw,3rem)"><span class="ms">Microsoft</span> brings the platform.<br/>We bring the <span class="br">adoption.</span><br/>Customers get the <span class="br">ROI.</span></h1>
+        <div class="beats" style="display:block"><span style="display:block; border:none; margin:6px 0; padding:0"><b style="color:var(--ms)">Microsoft:</b> accelerated, sticky consumption + lighthouse Retail/CPG &amp; cross-industry references</span><span style="display:block; border:none; margin:6px 0; padding:0"><b style="color:var(--ink)">Customers:</b> real ROI, out of pilot purgatory</span><span style="display:block; border:none; margin:6px 0; padding:0"><b style="color:var(--brand)">Nexgent:</b> co-sell distribution + credibility</span></div>
+      </div>
+      <div class="viz">
+        <svg viewBox="0 0 440 420" aria-label="Interlocking gears: tech + enablement = impact">
+          <g id="gears"></g>
+          <text x="135" y="126" class="dlabel hd ms" text-anchor="middle" style="font-size:16px">Microsoft</text>
+          <text x="135" y="144" class="dlabel sm ms" text-anchor="middle">Tech</text>
+          <text x="305" y="126" class="dlabel hd br" text-anchor="middle" style="font-size:16px">Nexgent</text>
+          <text x="305" y="144" class="dlabel sm br" text-anchor="middle">Enablement</text>
+          <text x="220" y="256" class="dlabel hd" text-anchor="middle" style="font-size:16px">Customer Impact</text>
+          <text x="220" y="274" class="dlabel sm" text-anchor="middle">&amp; Consumption</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 13 — WHY US ============ -->
+  <section class="slide" id="s13" data-notes="Why us, why now: a proven, Microsoft-native partner. Enterprise-scale proof at Walmart; native on Power Platform & Azure; bilingual, U.S. + LatAm, cross-industry, behavior-first.">
+    <div style="height:100%; display:flex; flex-direction:column; justify-content:center">
+      <div class="eyebrow">Why Us</div>
+      <h1 class="head">A proven, <span class="ms">Microsoft-native</span> partner.</h1>
+      <div class="layout" style="margin-top:34px; grid-template-columns:repeat(3,1fr); align-items:stretch; height:auto">
+        <div class="card" style="min-height:140px"><div class="big br">Proof</div><div class="lbl" style="font-size:.92rem">Enterprise-scale results at Walmart</div></div>
+        <div class="card" style="min-height:140px"><div class="big ms" style="color:var(--ms)">Native</div><div class="lbl" style="font-size:.92rem">Built on Power Platform &amp; Azure</div></div>
+        <div class="card" style="min-height:140px"><div class="big">Reach</div><div class="lbl" style="font-size:.92rem">Bilingual · U.S. + LatAm · cross-industry · behavior-first</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SLIDE 14 — THE ASK ============ -->
+  <section class="slide" id="s14" data-notes="The ask: let's prove it together in 90 days. Co-select 2–3 lighthouse Retail & CPGs and cross-industry accounts. Day 0 align, Day 30 Discovery, Day 60 Pilot live, Day 90 impact + scale plan.">
+    <div style="height:100%; display:flex; flex-direction:column; justify-content:center">
+      <div class="eyebrow">The Ask</div>
+      <h1 class="head" style="font-size:clamp(2rem,5.4vw,4.4rem)">Let's prove it together. <span class="br">90 days.</span></h1>
+      <p class="subhead">Co-select 2–3 lighthouse Retail &amp; CPGs and cross-industry accounts.</p>
+      <div class="viz" style="margin-top:30px; height:auto">
+        <svg viewBox="0 0 1080 170" aria-label="90-day roadmap with four markers">
+          <line x1="70" y1="92" x2="1010" y2="92" stroke="var(--line)" stroke-width="2"/>
+          <line x1="70" y1="92" x2="1010" y2="92" stroke="var(--brand)" stroke-width="2.5" stroke-dasharray="1" pathLength="1" class="strand strand-p"/>
+          <g text-anchor="middle" font-family="var(--sans)">
+            <g><circle cx="120" cy="92" r="11" fill="var(--brand)"/><text x="120" y="56" class="dlabel hd">Day 0</text><text x="120" y="132" class="dlabel sm">Align</text></g>
+            <g><circle cx="420" cy="92" r="11" fill="var(--brand)"/><text x="420" y="56" class="dlabel hd">Day 30</text><text x="420" y="132" class="dlabel sm">Discovery</text></g>
+            <g><circle cx="720" cy="92" r="11" fill="var(--ms)"/><text x="720" y="56" class="dlabel hd">Day 60</text><text x="720" y="132" class="dlabel sm">Pilot live</text></g>
+            <g><circle cx="1010" cy="92" r="13" fill="var(--ms)" stroke="var(--brand)" stroke-width="2"/><text x="990" y="56" class="dlabel hd br" text-anchor="end">Day 90</text><text x="990" y="132" class="dlabel sm" text-anchor="end">Impact + scale plan</text></g>
+          </g>
+        </svg>
+      </div>
+      <div class="foot-tag" style="position:static; margin-top:34px"><b>Nexgent</b><span class="x">×</span><b>Microsoft</b> — let's build the alliance.</div>
+    </div>
+  </section>
+
+</main>
+
+<div id="bar2"></div>
+<div class="counter"><b id="cur">01</b> / <span id="total">14</span></div>
+<div class="hint" id="hint">← → to navigate · N for notes</div>
+<div class="nav">
+  <button id="prev" aria-label="Previous slide">‹</button>
+  <button id="next" aria-label="Next slide">›</button>
+</div>
+<div id="notes"><h4>Speaker notes</h4><div class="nb" id="notesBody"></div></div>
+
+<script>
+(function(){
+  "use strict";
+  /* ---------- helix geometry ---------- */
+  function helix(F, w, h, o){
+    o=o||{};
+    var cx=o.cx!=null?o.cx:w/2,
+        amp=o.amp!=null?o.amp:Math.min(w/2-12,80),
+        top=o.top!=null?o.top:12,
+        bot=h-(o.bottom!=null?o.bottom:12),
+        H=bot-top, N=520, a="", b="", i, t, y, ang, xa, xb;
+    for(i=0;i<=N;i++){
+      t=i/N; y=top+t*H; ang=t*F*Math.PI;
+      xa=cx+amp*Math.sin(ang); xb=cx-amp*Math.sin(ang);
+      a+=(i?"L":"M")+xa.toFixed(2)+" "+y.toFixed(2)+" ";
+      b+=(i?"L":"M")+xb.toFixed(2)+" "+y.toFixed(2)+" ";
+    }
+    var rungs=[], k;
+    for(k=0;k<F;k++){
+      t=(k+0.5)/F; y=top+t*H; ang=t*F*Math.PI;
+      xa=cx+amp*Math.sin(ang); xb=cx-amp*Math.sin(ang);
+      rungs.push({t:t,y:y,xa:xa,xb:xb,k:k});
+    }
+    return {a:a,b:b,rungs:rungs,cx:cx,amp:amp,top:top,bot:bot};
+  }
+  function SVGNS(){return "http://www.w3.org/2000/svg";}
+  function el(tag,attrs,text){
+    var e=document.createElementNS(SVGNS(),tag),k;
+    for(k in attrs){e.setAttribute(k,attrs[k]);}
+    if(text!=null)e.textContent=text;
+    return e;
+  }
+
+  /* ---------- hero helix (decorative) ---------- */
+  (function(){
+    var w=360,h=600, hx=helix(7,w,h,{amp:78,top:24,bottom:24});
+    var svg=el("svg",{viewBox:"0 0 "+w+" "+h,"aria-hidden":"true"});
+    svg.appendChild(el("path",{d:hx.a,"class":"strand strand-p",pathLength:"1"}));
+    svg.appendChild(el("path",{d:hx.b,"class":"strand strand-t",pathLength:"1"}));
+    hx.rungs.forEach(function(r){
+      svg.appendChild(el("line",{x1:r.xa,y1:r.y,x2:r.xb,y2:r.y,stroke:"rgba(255,255,255,.18)","stroke-width":"1.4","class":"helix-node"}));
+      svg.appendChild(el("circle",{cx:r.xa,cy:r.y,r:"4.5",fill:"var(--brand)","class":"helix-node"}));
+      svg.appendChild(el("circle",{cx:r.xb,cy:r.y,r:"4.5",fill:"var(--ms)","class":"helix-node"}));
+    });
+    document.getElementById("heroHelix").appendChild(svg);
+  })();
+
+  /* ---------- watermark helix ---------- */
+  (function(){
+    var w=600,h=1200, hx=helix(9,w,h,{amp:150,top:0,bottom:0});
+    var svg=el("svg",{viewBox:"0 0 "+w+" "+h,"aria-hidden":"true"});
+    svg.appendChild(el("path",{d:hx.a,fill:"none",stroke:"var(--brand)","stroke-width":"6"}));
+    svg.appendChild(el("path",{d:hx.b,fill:"none",stroke:"var(--ms)","stroke-width":"6"}));
+    hx.rungs.forEach(function(r){
+      svg.appendChild(el("line",{x1:r.xa,y1:r.y,x2:r.xb,y2:r.y,stroke:"#fff","stroke-width":"3"}));
+    });
+    document.getElementById("watermark").appendChild(svg);
+  })();
+
+  /* ---------- slide 7 detailed helix ---------- */
+  (function(){
+    var W=1040,H=720, cx=W/2, amp=140, top=50, bottom=50;
+    var hx=helix(5,W,H,{cx:cx,amp:amp,top:top,bottom:bottom});
+    var svg=el("svg",{viewBox:"0 0 "+W+" "+H,"aria-label":"Double helix operating model with five rungs"});
+    // progress ribbon (left)
+    var rx=18, rTop=top, rBot=H-bottom;
+    var stageColors=[["var(--brand)",.9],["var(--brand)",.55],["var(--ms)",.85]];
+    var segs=[[0,.4,"Discovery","var(--brand)"],[.4,.8,"Pilot","var(--brand)"],[.8,1,"Scale","var(--ms)"]];
+    segs.forEach(function(s){
+      var y1=rTop+s[0]*(rBot-rTop), y2=rTop+s[1]*(rBot-rTop);
+      svg.appendChild(el("rect",{x:rx,y:y1,width:6,height:(y2-y1),rx:3,fill:s[3],"fill-opacity":".55"}));
+      var lbl=el("text",{x:rx-6,y:(y1+y2)/2,"class":"h7-stage","text-anchor":"middle",transform:"rotate(-90 "+(rx-6)+" "+((y1+y2)/2)+")"},s[2]);
+      svg.appendChild(lbl);
+    });
+    // strands (under rungs)
+    svg.appendChild(el("path",{d:hx.a,"class":"strand strand-p",pathLength:"1"}));
+    svg.appendChild(el("path",{d:hx.b,"class":"strand strand-t",pathLength:"1"}));
+    var verbs=["COMMIT","LEARN","BUILD","ADOPT","SCALE"];
+    var people=[
+      "Executive sponsors; AI tied to purpose",
+      "AI literacy; 12-week track begins",
+      "Hybrid human–agent teams on real problems",
+      "Adoption via comms, incentives, responsible use",
+      "Innovation culture spreads, team → enterprise"
+    ];
+    var tech=[
+      "Data, governance & sandbox live",
+      "Tooling & model access live",
+      "First agents deployed on use cases",
+      "Agents hardened, monitored & governed",
+      "Agents scaled; impact measured & transferred"
+    ];
+    function wrapText(str,maxChars){
+      var words=str.split(" "), lines=[], cur="";
+      words.forEach(function(w){
+        if(cur && (cur+" "+w).length>maxChars){lines.push(cur);cur=w;}
+        else cur=cur?cur+" "+w:w;
+      });
+      if(cur)lines.push(cur);
+      return lines;
+    }
+    function renderWrapped(g,str,x,cy,anchor,maxChars){
+      var lines=wrapText(str,maxChars), lh=27, L=lines.length, startY=cy-(L-1)*lh/2+7;
+      lines.forEach(function(ln,li){
+        g.appendChild(el("text",{x:x,y:startY+li*lh,"text-anchor":anchor,"class":"h7-txt"},ln));
+      });
+    }
+    hx.rungs.forEach(function(r,i){
+      var left=Math.min(r.xa,r.xb), right=Math.max(r.xa,r.xb);
+      var g=el("g",{"class":"helix-node",style:"transition-delay:"+(0.6+i*0.18)+"s"});
+      // rung bar
+      g.appendChild(el("line",{x1:left,y1:r.y,x2:right,y2:r.y,stroke:"url(#rungGrad)","stroke-width":"3"}));
+      // leaders to gutters
+      g.appendChild(el("line",{x1:334,y1:r.y,x2:left,y2:r.y,stroke:"var(--line)","stroke-width":"1"}));
+      g.appendChild(el("line",{x1:right,y1:r.y,x2:706,y2:r.y,stroke:"var(--line)","stroke-width":"1"}));
+      // verb pill
+      var pw=168, ph=48;
+      g.appendChild(el("rect",{x:cx-pw/2,y:r.y-ph/2,width:pw,height:ph,rx:24,fill:"var(--bg-2)",stroke:"var(--brand)","stroke-opacity":".6"}));
+      g.appendChild(el("text",{x:cx,y:r.y+9,"text-anchor":"middle","class":"h7-verb"},verbs[i]));
+      // people text (left) / technology text (right) — bigger, wrapped
+      renderWrapped(g,people[i],324,r.y,"end",26);
+      renderWrapped(g,tech[i],716,r.y,"start",26);
+      svg.appendChild(g);
+    });
+    var defs=el("defs",{});
+    var lg=el("linearGradient",{id:"rungGrad",x1:"0",y1:"0",x2:"1",y2:"0"});
+    lg.appendChild(el("stop",{offset:"0","stop-color":"var(--brand)"}));
+    lg.appendChild(el("stop",{offset:"1","stop-color":"var(--ms)"}));
+    defs.appendChild(lg); svg.insertBefore(defs,svg.firstChild);
+    document.getElementById("helix7").appendChild(svg);
+  })();
+
+  /* ---------- slide 9 week roadmap ---------- */
+  (function(){
+    var g=document.getElementById("weekRoadmap");
+    if(!g)return;
+    var mods=[
+      "Critical Thinking","Design Thinking","Problem Solving","Ethical AI","Advanced Prompting",
+      "Data Literacy","Security & Compliance","Model Review","Low-Code Agents","Vibe Coding",
+      "Agentic Full-Stack","CI/CD & MLOps","Business Project (4 wks)"
+    ];
+    var x0=46, x1=1134, n=mods.length, gap=8;
+    var bw=(x1-x0-gap*(n-1))/n;
+    mods.forEach(function(m,i){
+      var x=x0+i*(bw+gap);
+      var last=(i===n-1);
+      var rect=el("rect",{x:x,y:80,width:bw,height:90,rx:7,
+        fill: last?"rgba(58,146,224,.2)":"rgba(34,211,197,.12)",
+        stroke: last?"var(--ms)":"var(--line)"});
+      g.appendChild(rect);
+      g.appendChild(el("text",{x:x+bw/2,y:64,"class":"dlabel sm","text-anchor":"middle"},last?"W9–12":("W"+(i+1))));
+      // wrap module text into up to 3 lines
+      var words=m.split(" "), lines=[], cur="";
+      words.forEach(function(wd){
+        if((cur+" "+wd).trim().length>11){lines.push(cur.trim());cur=wd;}
+        else cur+=" "+wd;
+      });
+      if(cur.trim())lines.push(cur.trim());
+      var startY=125-(lines.length-1)*8;
+      lines.forEach(function(ln,li){
+        g.appendChild(el("text",{x:x+bw/2,y:startY+li*15,"class":"dlabel sm","text-anchor":"middle",style:"fill:var(--ink)"},ln));
+      });
+    });
+  })();
+
+  /* ---------- slide 12 gears ---------- */
+  (function(){
+    var g=document.getElementById("gears");
+    if(!g)return;
+    function gear(cx,cy,r,teeth,fill,stroke){
+      var grp=el("g",{});
+      var rr=r*0.78, i, a, x1,y1,x2,y2;
+      var path="";
+      for(i=0;i<teeth;i++){
+        a=(i/teeth)*Math.PI*2;
+        var a2=a+(Math.PI/teeth)*0.5, a3=a+(Math.PI/teeth);
+        path+=(i?"L":"M")+(cx+r*Math.cos(a)).toFixed(1)+" "+(cy+r*Math.sin(a)).toFixed(1)+" ";
+        path+="L"+(cx+r*Math.cos(a2)).toFixed(1)+" "+(cy+r*Math.sin(a2)).toFixed(1)+" ";
+        path+="L"+(cx+rr*Math.cos(a3)).toFixed(1)+" "+(cy+rr*Math.sin(a3)).toFixed(1)+" ";
+      }
+      path+="Z";
+      grp.appendChild(el("path",{d:path,fill:fill,"fill-opacity":".18",stroke:stroke,"stroke-width":"2"}));
+      grp.appendChild(el("circle",{cx:cx,cy:cy,r:r*0.34,fill:"none",stroke:stroke,"stroke-width":"2"}));
+      return grp;
+    }
+    g.appendChild(gear(135,130,70,12,"var(--ms)","var(--ms)"));
+    g.appendChild(gear(305,130,70,12,"var(--brand)","var(--brand)"));
+    g.appendChild(gear(220,260,84,14,"#fff","var(--ink)"));
+  })();
+
+  /* ---------- navigation ---------- */
+  var slides=[].slice.call(document.querySelectorAll(".slide"));
+  var total=slides.length, idx=0, counted=false;
+  document.getElementById("total").textContent=("0"+total).slice(-2);
+  function pad(n){return ("0"+n).slice(-2);}
+  function show(n){
+    n=Math.max(0,Math.min(total-1,n));
+    slides[idx].classList.remove("active");
+    idx=n;
+    slides[idx].classList.add("active");
+    document.getElementById("cur").textContent=pad(idx+1);
+    document.getElementById("bar").style.width=((idx+1)/total*100)+"%";
+    if(notesOpen)renderNotes();
+    if(slides[idx].id==="s11")runCounters(slides[idx]);
+  }
+  function nextS(){show(idx+1);} function prevS(){show(idx-1);}
+  document.getElementById("next").addEventListener("click",function(e){e.stopPropagation();nextS();});
+  document.getElementById("prev").addEventListener("click",function(e){e.stopPropagation();prevS();});
+  document.addEventListener("click",function(e){
+    if(e.target.closest(".nav")||e.target.closest("#notes"))return;
+    nextS();
+  });
+  var hint=document.getElementById("hint");
+  document.addEventListener("keydown",function(e){
+    if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown"){e.preventDefault();nextS();hideHint();}
+    else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();prevS();hideHint();}
+    else if(e.key==="Home"){show(0);}
+    else if(e.key==="End"){show(total-1);}
+    else if(e.key.toLowerCase()==="n"||e.key.toLowerCase()==="s"){toggleNotes();}
+  });
+  function hideHint(){hint.classList.add("hide");}
+  setTimeout(hideHint,6000);
+
+  /* ---------- notes ---------- */
+  var notesOpen=false, notesEl=document.getElementById("notes"), notesBody=document.getElementById("notesBody");
+  function renderNotes(){notesBody.innerHTML=slides[idx].getAttribute("data-notes")||"—";}
+  function toggleNotes(){notesOpen=!notesOpen;notesEl.classList.toggle("show",notesOpen);if(notesOpen)renderNotes();}
+
+  /* ---------- counters ---------- */
+  function runCounters(slide){
+    if(slide._counted)return; slide._counted=true;
+    [].forEach.call(slide.querySelectorAll("[data-count]"),function(node){
+      var target=parseFloat(node.getAttribute("data-count")), t0=null, dur=1400;
+      function step(ts){
+        if(!t0)t0=ts;
+        var p=Math.min(1,(ts-t0)/dur), e=1-Math.pow(1-p,3);
+        node.textContent=Math.round(target*e);
+        if(p<1)requestAnimationFrame(step);
+        else node.textContent=target;
+      }
+      requestAnimationFrame(step);
+    });
+  }
+
+  /* init */
+  show(0);
+})();
+</script>
+</body>
+</html>
