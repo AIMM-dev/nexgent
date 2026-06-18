@@ -8,7 +8,10 @@ param(
     [string]$Message
 )
 
-$ErrorActionPreference = "Stop"
+# Nota: NO usamos $ErrorActionPreference="Stop" porque git escribe su salida
+# normal (progreso del push) por stderr, y PowerShell lo confundiria con un error.
+# En su lugar revisamos $LASTEXITCODE despues de cada comando.
+
 $PagesUrl = "https://aimm-dev.github.io/nexgent/"
 
 # Ubicarse en la carpeta del script (por si lo ejecutas desde otro sitio)
@@ -31,9 +34,17 @@ if ($LASTEXITCODE -eq 0) {
 
 Write-Host "==> Commit: $Message" -ForegroundColor Cyan
 git commit -m $Message
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Fallo el commit. Revisa el mensaje de arriba." -ForegroundColor Red
+    exit 1
+}
 
 Write-Host "==> Subiendo a GitHub (push)..." -ForegroundColor Cyan
 git push
+if ($LASTEXITCODE -ne 0) {
+    Write-Host "Fallo el push. Revisa tu conexion o la autenticacion (gh auth status)." -ForegroundColor Red
+    exit 1
+}
 
 Write-Host ""
 Write-Host "Listo. GitHub Pages reconstruira la pagina en ~30-60s." -ForegroundColor Green
